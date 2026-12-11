@@ -24,6 +24,7 @@ return function(language) return function(_, bufnr)
     vim.keymap.set('n', '<leader>k', vim.lsp.codelens.run, bufopts)
 
     vim.g.diagnostics_active = true
+    local original_on_publish_diagnostics = vim.lsp.diagnostic.on_publish_diagnostics
     local toggle_diagnostics = function()
         if vim.g.diagnostics_active then
             vim.g.diagnostics_active = false
@@ -31,14 +32,7 @@ return function(language) return function(_, bufnr)
             vim.lsp.handlers["textDocument/publishDiagnostics"] = function() end
         else
             vim.g.diagnostics_active = true
-            vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(
-                vim.lsp.diagnostic.on_publish_diagnostics,
-                { virtual_text = true
-                , signs = true
-                , underline = true
-                , update_in_insert = false
-                }
-            )
+            vim.lsp.handlers["textDocument/publishDiagnostics"] = original_on_publish_diagnostics
         end
     end
     vim.keymap.set('n', '<leader>c', toggle_diagnostics,  {noremap = true, silent = true})
